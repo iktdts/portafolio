@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Armando Cadenas Herrera · La Lotería del Dev</title>
+  <meta name="description" content="Portafolio de Armando Cadenas Herrera, desarrollador full stack ficticio, contado como una baraja de lotería: su intro, su experiencia y su tabla de tecnologías.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=aaff2252">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="armandogpt.js?v=05b36d6a" defer></script>
+  <script src="efectos.js?v=797d0980" defer></script>
+</head>
+<body>
+  <!-- Armando Cadenas Herrera no existe. Es el personaje de prueba del sitio iktdts.soymxdev.com. -->
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Armando Cadenas Herrera, inicio"><span class="brand-mark" aria-hidden="true">01</span><span class="brand-name">Armando Cadenas Herrera</span></a>
+      <nav aria-label="Páginas">
+        <ul class="nav-list">
+          <li><a href="./" aria-current="page"><span class="nav-num">01</span>Intro</a></li>
+          <li><a href="experiencia.html"><span class="nav-num">02</span>Experiencia</a></li>
+          <li><a href="tecnologias.html"><span class="nav-num">07</span>Tecnologías</a></li>
+          <li><a class="nav-ia" href="./#ia"><span class="dot" aria-hidden="true"></span>IA</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <div class="papel-picado" aria-hidden="true"></div>
+    <section class="hero" aria-labelledby="titulo">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow">// Carta 01 · <b>El Herrero</b></p>
+          <h1 id="titulo" class="display-xl">Armando Cadenas Herrera</h1>
+          <p class="eyebrow">Forjando código <b>desde 2009</b>.</p>
+          <p class="display-sm mute">Desarrollador full stack <span style="white-space:nowrap">(y de lo que haga falta).</span></p>
+          <p class="lead">
+            Convierto café de olla en código y un “ahorita lo veo” en entregables.
+            Disponible para proyectos web, migraciones de base de datos y XV años
+            (llevo mi propio proyector).
+          </p>
+          <p class="actions">
+            <a class="pill pill-primary" href="#ia"><span class="dot" aria-hidden="true"></span>Habla con mi IA</a>
+            <a class="pill" href="experiencia.html">Ver la baraja</a>
+            <a class="pill" href="tecnologias.html">Jugar la tabla</a>
+          </p>
+        </div>
+        <figure>
+          <div class="carta carta-lg carta-glow hero-carta">
+            <p class="carta-num" aria-hidden="true"><span>01</span><span>MX</span></p>
+            <div class="carta-art forja"><svg class="forja-svg" viewBox="0 0 64 64" role="img" aria-label="El Herrero: un martillo golpea un yunque">
+              <path d="M4 35C7 34.2 9.5 34 12 34H50V40H40C36.5 40 35 43 35 48H41V54H19V48H25C25 43 23.5 40 20 40H12C8 40 5.5 38 4 35Z"/>
+              <g class="martillo"><path d="M56 11L43 24"/><rect x="33.5" y="22" width="15" height="6.5" rx="1" transform="rotate(45 41 25.25)"/></g>
+            </svg></div>
+            <p class="carta-name">El Herrero</p>
+          </div>
+          <figcaption class="verso hero-verso">Golpe a golpe y eslabón por eslabón, arma cadenas hasta en la conversación.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-ia" id="ia" aria-labelledby="titulo-ia">
+      <div class="container ia-grid">
+        <div class="prose reveal">
+          <p class="eyebrow">// Carta 23 · <b>La IA</b></p>
+          <h2 id="titulo-ia" class="display-md">Habla con mi IA.</h2>
+          <p class="lead">ArmandoGPT contesta como Armando, con la misma seguridad y el mismo nivel de exactitud.</p>
+          <p class="mute">Entrenada con todo lo que Armando ha dicho en su vida, que no es mucho. Corre directo en tu navegador: tus preguntas no salen de tu compu.</p>
+        </div>
+        <div id="armandogpt"><noscript><p class="mute">ArmandoGPT necesita JavaScript. Como todo en la vida.</p></noscript></div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="titulo-sobre-mi">
+      <div class="container two-col">
+        <div class="prose reveal">
+          <p class="eyebrow">// Sobre mí</p>
+          <h2 id="titulo-sobre-mi" class="display-md">Del Windows 98 compartido a producción.</h2>
+          <p>
+            Crecí en el Bajío y aprendí a programar en una computadora con Windows 98
+            que compartía con tres primos y un tío que solo la usaba para jugar solitario.
+            Mi primer “sistema en producción” fue una página en HTML para la tiendita de
+            mi mamá; tenía un contador de visitas y un GIF de un taco girando.
+          </p>
+          <p>
+            Hoy hago sitios y aplicaciones web de punta a punta: desde la base de datos
+            hasta el botón que alguien va a querer “un poquito más a la izquierda”.
+            Me gusta el código limpio, los commits con buen mensaje y los tamales de rajas.
+          </p>
+        </div>
+        <dl class="facts reveal" aria-label="Datos curiosos">
+          <div><dt>Nombre completo</dt><dd>Armando Cadenas Herrera. Sí, así me llamo. Era esto o ser cerrajero.</dd></div>
+          <div><dt>Lenguaje favorito</dt><dd>El que ya esté instalado.</dd></div>
+          <div><dt>¿Tabs o espacios?</dt><dd>Lo que diga el linter. No busco pleitos.</dd></div>
+          <div><dt>Editor</dt><dd>El mismo desde 2014; ya me conoce.</dd></div>
+          <div><dt>Superpoder</dt><dd>Encontrar el cargador que nadie encuentra.</dd></div>
+          <div><dt>Unidad de estimación</dt><dd>El ahorita (±3 días hábiles).</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="titulo-baraja">
+      <div class="container">
+        <div class="band-head">
+          <p class="eyebrow">// La baraja · 22 cartas</p>
+          <h2 id="titulo-baraja" class="display-md">Corre y se va corriendo.</h2>
+        </div>
+        <div class="baraja">
+          <a class="baraja-link reveal" id="baraja-exp" href="experiencia.html">
+            <span class="baraja-text">
+              <span class="eyebrow">Cartas 02 a 06</span>
+              <span class="display-sm">Experiencia</span>
+              <span class="mute">Cinco empleos, todos verídicos en este universo, de El Ratón a El Soporte.</span>
+              <span class="baraja-go">Ver las cartas →</span>
+            </span>
+            <span class="abanico" aria-hidden="true">
+              <span class="carta"><span class="carta-num"><span>04</span></span><span class="carta-art"><svg><use href="cartas.svg?v=a93692d2#hoja"/></svg></span><span class="carta-name">La Hoja</span></span>
+              <span class="carta acc-soft"><span class="carta-num"><span>03</span></span><span class="carta-art"><svg><use href="cartas.svg?v=a93692d2#taco"/></svg></span><span class="carta-name">El Taco</span></span>
+              <span class="carta acc-dusk"><span class="carta-num"><span>02</span></span><span class="carta-art"><svg><use href="cartas.svg?v=a93692d2#soporte"/></svg></span><span class="carta-name">El Soporte</span></span>
+            </span>
+          </a>
+          <a class="baraja-link reveal" id="baraja-tec" href="tecnologias.html">
+            <span class="baraja-text">
+              <span class="eyebrow">Cartas 07 a 22</span>
+              <span class="display-sm">Tecnologías</span>
+              <span class="mute">Una tabla de 4×4. El gritón canta, tú pones el frijolito. Llénala y grita ¡Lotería!</span>
+              <span class="baraja-go">Jugar →</span>
+            </span>
+            <span class="abanico" aria-hidden="true">
+              <span class="carta acc-breeze"><span class="carta-num"><span>14</span></span><span class="carta-art"><svg><use href="cartas.svg?v=a93692d2#ballena"/></svg></span><span class="carta-name">La Ballena</span></span>
+              <span class="carta acc-dusk"><span class="carta-num"><span>11</span></span><span class="carta-art"><svg><use href="cartas.svg?v=a93692d2#vibora"/></svg></span><span class="carta-name">La Víbora</span></span>
+              <span class="carta"><span class="carta-num"><span>18</span></span><span class="carta-art"><svg><use href="cartas.svg?v=a93692d2#gallo"/></svg></span><span class="carta-name">El Gallo</span></span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="titulo-contacto">
+      <div class="container contacto reveal">
+        <p class="eyebrow">// Contacto</p>
+        <h2 id="titulo-contacto" class="display-md">¿Un proyecto, un bug o una impresora que no imprime?</h2>
+        <p class="lead">Escríbeme y te contesto ahorita.</p>
+        <p class="actions">
+          <a class="pill pill-primary" href="mailto:armando@example.com">armando@example.com</a>
+          <a class="pill" href="https://github.com/iktdts" rel="me">GitHub</a>
+          <a class="pill" href="https://www.linkedin.com/in/satyanadella/" title="Todavía no me acepta la invitación, pero ahí la llevamos" rel="noopener">LinkedIn de mi futuro jefe</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p>Hecho con HTML, CSS, un poco de JavaScript y café de olla. Publicado en <a href="https://soymxdev.com/">soymxdev.com</a>.</p>
+        <p>Armando Cadenas Herrera, sus empleos y sus cartas son ficticios. Cualquier parecido con tu primo es pura coincidencia.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+# Versión para proyectos con paso de build (Vite, Astro, Next con export estático, etc.)
+#
+# Cómo usarla:
+#   1. Renombra este archivo a deploy-node.yml (quítale el .example).
+#   2. Borra deploy.yml (o tendrás dos workflows publicando a la vez).
+#   3. Ajusta OUTPUT_DIR abajo a la carpeta que genera tu `npm run build`:
+#        - Vite, Astro: dist
+#        - Next.js con `output: "export"` en next.config: out
+#   4. Tu package.json necesita un script "build" y debes subir package-lock.json.
+#
+# Recuerda: soymxdev solo sirve archivos estáticos. No hay servidor de Node en producción.
+
+name: Publicar en soymxdev (Node)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soymxdev-deploy
+  cancel-in-progress: false
+
+env:
+  OUTPUT_DIR: dist        # usa `out` para Next.js con export estático
+  NODE_VERSION: "24"
+  DEPLOY_BRANCH: deploy
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Revisar el secreto SOYMXDEV_DEPLOY_TOKEN
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$SOYMXDEV_DEPLOY_TOKEN" ]; then
+            echo "::error title=Falta el secreto SOYMXDEV_DEPLOY_TOKEN::Este repo no tiene el secreto SOYMXDEV_DEPLOY_TOKEN."
+            echo ""
+            echo "Para agregarlo:"
+            echo "  1. Entra a https://soymxdev.com/mi-sitio y copia tu token de publicación"
+            echo "     (si ya no lo tienes, genera uno nuevo ahí mismo)."
+            echo "  2. En este repo ve a Settings > Secrets and variables > Actions."
+            echo "  3. Pulsa 'New repository secret'."
+            echo "     Name: SOYMXDEV_DEPLOY_TOKEN"
+            echo "     Secret: el token que copiaste"
+            echo "  4. Guarda y vuelve a ejecutar este workflow (Actions > Re-run jobs) o haz un push."
+            exit 1
+          fi
+
+      - name: Descargar el repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Construir el sitio
+        run: npm run build
+
+      - name: Publicar ${{ env.OUTPUT_DIR }}/ en la rama ${{ env.DEPLOY_BRANCH }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$OUTPUT_DIR/index.html" ]; then
+            echo "::error::No encontré $OUTPUT_DIR/index.html después del build. Revisa que OUTPUT_DIR (arriba en este archivo) sea la carpeta que genera tu build."
+            exit 1
+          fi
+          publish_dir="$(mktemp -d)"
+          cp -a "$OUTPUT_DIR"/. "$publish_dir"/
+          cd "$publish_dir"
+          git init -q
+          git checkout -q -b "$DEPLOY_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publicar ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$DEPLOY_BRANCH"
+          echo "Rama $DEPLOY_BRANCH actualizada con $(git ls-files | wc -l) archivos."
+
+      - name: Avisar al portal de soymxdev
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "Respuesta del portal:"
+          if ! curl --fail-with-body -sS -X POST "https://soymxdev.com/api/deploy" \
+            -H "Authorization: Bearer ${SOYMXDEV_DEPLOY_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"commit_sha\":\"${GITHUB_SHA}\"}"; then
+            echo ""
+            echo "::error::El portal no aceptó la publicación. Lee su mensaje arriba; si el token no es válido, genera uno nuevo en https://soymxdev.com/mi-sitio y actualiza el secreto."
+            exit 1
+          fi
+          echo ""
+          echo "Sigue el estado de la publicación en https://soymxdev.com/mi-sitio"

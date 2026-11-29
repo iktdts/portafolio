@@ -1,0 +1,100 @@
+# Publica la carpeta site/ en <tu-subdominio>.soymxdev.com
+#
+# Cada push a main:
+#   1. copia site/ a la rama `deploy` (solo esos archivos, historial nuevo cada vez),
+#   2. avisa al portal de soymxdev, que le pide al servidor publicar esa rama.
+#
+# Necesita el secreto SOYMXDEV_DEPLOY_TOKEN (lo da el portal en https://soymxdev.com/mi-sitio).
+# Si tu proyecto tiene paso de build (Vite, Astro, Next...), usa deploy-node.yml.example.
+
+name: Publicar en soymxdev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soymxdev-deploy
+  cancel-in-progress: false
+
+env:
+  SITE_DIR: site
+  DEPLOY_BRANCH: deploy
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Revisar el secreto SOYMXDEV_DEPLOY_TOKEN
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$SOYMXDEV_DEPLOY_TOKEN" ]; then
+            if [ "$GITHUB_REPOSITORY" = "mexicodevmain/soymxdev-plantilla" ]; then
+              echo "::notice::Repo de la plantilla sin token: se publica la rama deploy pero no se avisa al portal."
+              exit 0
+            fi
+            echo "::error title=Falta el secreto SOYMXDEV_DEPLOY_TOKEN::Este repo no tiene el secreto SOYMXDEV_DEPLOY_TOKEN."
+            echo ""
+            echo "Para agregarlo:"
+            echo "  1. Entra a https://soymxdev.com/mi-sitio y copia tu token de publicación"
+            echo "     (si ya no lo tienes, genera uno nuevo ahí mismo)."
+            echo "  2. En este repo ve a Settings > Secrets and variables > Actions."
+            echo "  3. Pulsa 'New repository secret'."
+            echo "     Name: SOYMXDEV_DEPLOY_TOKEN"
+            echo "     Secret: el token que copiaste"
+            echo "  4. Guarda y vuelve a ejecutar este workflow (Actions > Re-run jobs) o haz un push."
+            exit 1
+          fi
+
+      - name: Descargar el repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Publicar ${{ env.SITE_DIR }}/ en la rama ${{ env.DEPLOY_BRANCH }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SITE_DIR/index.html" ]; then
+            echo "::error::No encontré $SITE_DIR/index.html. Tu sitio debe estar en la carpeta $SITE_DIR/ con un index.html."
+            exit 1
+          fi
+          publish_dir="$(mktemp -d)"
+          cp -a "$SITE_DIR"/. "$publish_dir"/
+          cd "$publish_dir"
+          git init -q
+          git checkout -q -b "$DEPLOY_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publicar ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$DEPLOY_BRANCH"
+          echo "Rama $DEPLOY_BRANCH actualizada con $(git ls-files | wc -l) archivos."
+
+      - name: Avisar al portal de soymxdev
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SOYMXDEV_DEPLOY_TOKEN" ]; then
+            echo "Sin token (repo de la plantilla): no se avisa al portal."
+            exit 0
+          fi
+          echo "Respuesta del portal:"
+          if ! curl --fail-with-body -sS -X POST "https://soymxdev.com/api/deploy" \
+            -H "Authorization: Bearer ${SOYMXDEV_DEPLOY_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"commit_sha\":\"${GITHUB_SHA}\"}"; then
+            echo ""
+            echo "::error::El portal no aceptó la publicación. Lee su mensaje arriba; si el token no es válido, genera uno nuevo en https://soymxdev.com/mi-sitio y actualiza el secreto."
+            exit 1
+          fi
+          echo ""
+          echo "Sigue el estado de la publicación en https://soymxdev.com/mi-sitio"
